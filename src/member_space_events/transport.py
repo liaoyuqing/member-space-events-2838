@@ -11,7 +11,7 @@ from .records import MemoryRecordStore, RecordStore, RedisRecordStore
 
 
 class StreamTransport(Protocol):
-    def add(self, stream: str, fields: dict[str, str]) -> str: ...
+    def add(self, stream: str, fields: dict[str, str], *, maxlen: int | None = None) -> str: ...
 
     def ensure_group(self, stream: str, group: str) -> None: ...
 
@@ -42,8 +42,10 @@ class RedisStreamTransport:
     def from_url(cls, url: str) -> "RedisStreamTransport":
         return cls(redis.Redis.from_url(url, decode_responses=True))
 
-    def add(self, stream: str, fields: dict[str, str]) -> str:
-        return str(self.client.xadd(stream, fields))
+    def add(self, stream: str, fields: dict[str, str], *, maxlen: int | None = None) -> str:
+        if maxlen is None:
+            return str(self.client.xadd(stream, fields))
+        return str(self.client.xadd(stream, fields, maxlen=maxlen, approximate=True))
 
     def ensure_group(self, stream: str, group: str) -> None:
         try:
@@ -90,10 +92,13 @@ class MemoryStreamTransport:
         self._stores: dict[tuple[str, str], MemoryRecordStore] = {}
         self._sequence = itertools.count(1)
 
-    def add(self, stream: str, fields: dict[str, str]) -> str:
+    def add(self, stream: str, fields: dict[str, str], *, maxlen: int | None = None) -> str:
         with self._lock:
             message_id = f"{next(self._sequence)}-0"
-            self._streams.setdefault(stream, []).append((message_id, dict(fields)))
+            entries = self._streams.setdefault(stream, [])
+            entries.append((message_id, dict(fields)))
+            if maxlen is not None and len(entries) > maxlen:
+                del entries[: len(entries) - maxlen]
             return message_id
 
     def ensure_group(self, stream: str, group: str) -> None:

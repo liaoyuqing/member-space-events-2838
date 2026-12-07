@@ -1,5 +1,4 @@
-ï»¿......................s....                                              [100%]
+............................s....                                        [100%]
 =========================== short test summary info ===========================
-SKIPPED [1] tests\test_end_to_end.py:33: æœªè®¾ç½® EVENT_BUS_REDIS_URLï¼Œè·³è¿‡çœŸå® Redis å¤è·‘
-26 passed, 1 skipped in 0.25s
-
+SKIPPED [1] tests\test_end_to_end.py:33: Î´ÉèÖÃ EVENT_BUS_REDIS_URL£¬Ìø¹ıÕæÊµ Redis ¸´ÅÜ
+32 passed, 1 skipped in 0.28s

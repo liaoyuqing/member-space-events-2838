@@ -16,7 +16,7 @@
 | `src/member_space_events/producers.py` | 6 个业务服务触发 7 类事件 |
 | `src/member_space_events/consumers/` | SOP 派发、房态更新、回款计划 3 个消费者 |
 | `samples/events/` | 10 个样例事件（7 合法 + 未知字段 + 缺 org_id + 类型错误） |
-| `tests/` | 27 个用例函数；未配 Redis 时 26 passed + 1 skipped，配置后按后端参数化共 36 项通过 |
+| `tests/` | 33 个用例函数；未配 Redis 时 32 passed + 1 skipped，配置后按后端参数化共 42 项通过 |
 | `docs/checks/` | 实测日志：pytest、demo、AC 状态、Redis 状态快照 |
 | `docs/evidence/` | 运行截图 |
 | `docs/run-report.md` | 运行报告：命令、原始结果、AC 矩阵 |
@@ -40,6 +40,8 @@
 - 信封 `additionalProperties: true`：上游加字段不算破坏契约，v1 消费者只登记不报错。
 - 每个事件 schema 的 `$id` 为 `urn:mse:events:<type>:v1`，互相通过 `urn:mse:events:envelope:v1` 引用信封，避免复制字段定义。
 - 金额一律整数分（`amount_cents`、`budget_cents`），时间一律带 `Z` 的 UTC RFC 3339 字符串。
+
+死信入参防护（`bus.py`）：单条死信 raw 最多保留 64 KiB（`MAX_RAW_BYTES`），超出部分丢弃并写 `raw_truncated=true`、原始字节数 `raw_bytes` 与原始报文的 `raw_sha256`，仍可追溯；写入前递归把 password/passwd/token/secret/authorization/cookie/api_key 的值替换为 `***`，命中路径记入 `redacted_keys`；死信 Stream 用 `XADD MAXLEN ~ 1000` 近似裁剪；reason 等短字段限制 2048 字符，异常只保留“类型: 消息”短串，不写入异常对象。
 
 ## 3. 运行
 
@@ -67,8 +69,8 @@
 
 | 命令 | 结果 |
 | --- | --- |
-| `python -m pytest -q`（内存传输） | 26 passed, 1 skipped, 0.25s（跳过真实 Redis 用例） |
-| 设 `EVENT_BUS_REDIS_URL` 后同一套用例 | 36 passed, 18.37s（Redis 7.2.14） |
+| `python -m pytest -q`（内存传输） | 32 passed, 1 skipped, 0.32s（跳过真实 Redis 用例） |
+| 设 `EVENT_BUS_REDIS_URL` 后同一套用例 | 42 passed, 17.54s（Redis 7.2.14） |
 | `python -m member_space_events.demo --prefix mse:demo:redis` | 7 事件入流、3 消费者各处理 1 次、未知字段 4 个被忽略、死信 3 条、后续事件照常处理、pending=0 |
 
 原始输出见 `docs/checks/pytest-memory.log`、`docs/checks/pytest-redis.log`、`docs/checks/demo-redis.log`、`docs/checks/redis-state.log`。

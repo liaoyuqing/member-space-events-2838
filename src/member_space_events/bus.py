@@ -1,11 +1,79 @@
 """事件总线：发布（Redis Stream XADD）、消费组读取、死信入队。"""
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from datetime import datetime, timezone
+from typing import Any
 
 from .contracts import ContractError, ContractRegistry
 from .transport import StreamTransport
+
+# 死信入参防护：单条死信最多保留 64 KiB 原始报文，Stream 近似裁剪到 1000 条，
+# 字段数/单字段长度都有上限，避免畸形或超大事件把 DLQ 撑爆。
+MAX_RAW_BYTES = 64 * 1024
+MAX_DLQ_FIELDS = 16
+MAX_FIELD_CHARS = 2048
+DLQ_MAXLEN = 1000
+REDACTED = "***"
+SENSITIVE_KEY_RE = re.compile(
+    r"(password|passwd|token|secret|authorization|cookie|api[_-]?key)", re.IGNORECASE
+)
+
+
+def _truncate_utf8(text: str, limit: int) -> str:
+    """按 UTF-8 字节截断，回退到完整字符边界，避免半截多字节字符。"""
+    encoded = text.encode("utf-8")
+    if len(encoded) <= limit:
+        return text
+    return encoded[:limit].decode("utf-8", errors="ignore")
+
+
+def _clip_field(value: str) -> str:
+    """把 reason/consumer/event_id 这类短字段限制在单字段上限内。"""
+    return _truncate_utf8(str(value), MAX_FIELD_CHARS)
+
+
+def redact_sensitive(value: Any, path: str = "") -> tuple[Any, list[str]]:
+    """递归替换敏感键的值，返回（脱敏后的副本，命中的字段路径列表）。
+
+    键名命中 password/passwd/token/secret/authorization/cookie/api_key 时，
+    整个值替换为 ***，不保留原文；命中路径写入 redacted_keys 便于审计。
+    """
+    hits: list[str] = []
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        for key, item in value.items():
+            child_path = f"{path}.{key}" if path else str(key)
+            if SENSITIVE_KEY_RE.search(str(key)):
+                out[key] = REDACTED
+                hits.append(child_path)
+            else:
+                out[key], child_hits = redact_sensitive(item, child_path)
+                hits.extend(child_hits)
+        return out, hits
+    if isinstance(value, list):
+        out_list: list[Any] = []
+        for index, item in enumerate(value):
+            child_path = f"{path}[{index}]"
+            out_item, child_hits = redact_sensitive(item, child_path)
+            out_list.append(out_item)
+            hits.extend(child_hits)
+        return out_list, hits
+    return value, hits
+
+
+def redact_raw(raw: str) -> tuple[str, list[str]]:
+    """对 JSON 报文脱敏；报文不可解析时原样返回（截断逻辑仍会生效）。"""
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return raw, []
+    redacted, hits = redact_sensitive(parsed)
+    if not hits:
+        return raw, []
+    return json.dumps(redacted, ensure_ascii=False, separators=(",", ":")), hits
 
 
 def utcnow_iso() -> str:
@@ -65,18 +133,32 @@ class EventBus:
     def to_dead_letter(
         self, *, consumer: str, reason: str, raw: str, event: dict | None = None, source_id: str = ""
     ) -> str:
-        """死信记录原因、原始报文与消费者，便于人工回放；不阻断后续事件。"""
+        """死信记录原因、脱敏并截断后的报文与消费者；写入量受硬上限约束。"""
         event = event or {}
+        original = str(raw)
+        original_bytes = original.encode("utf-8")
+        raw_bytes = len(original_bytes)
+        raw_sha256 = hashlib.sha256(original_bytes).hexdigest()
+        redacted, redacted_keys = redact_raw(original)
+        truncated = raw_bytes > MAX_RAW_BYTES
+        if truncated:
+            redacted = _truncate_utf8(redacted, MAX_RAW_BYTES)
         fields = {
-            "event_id": str(event.get("event_id") or ""),
-            "event_type": str(event.get("event_type") or ""),
-            "consumer": consumer,
-            "reason": reason,
-            "raw": raw,
-            "source_id": source_id,
+            "event_id": _clip_field(event.get("event_id") or ""),
+            "event_type": _clip_field(event.get("event_type") or ""),
+            "consumer": _clip_field(consumer),
+            "reason": _clip_field(reason),
+            "raw": redacted,
+            "raw_truncated": "true" if truncated else "false",
+            "raw_sha256": raw_sha256,
+            "raw_bytes": str(raw_bytes),
+            "redacted_keys": json.dumps(redacted_keys, ensure_ascii=False),
+            "source_id": _clip_field(source_id),
             "failed_at": utcnow_iso(),
         }
-        return self.transport.add(self.dlq_stream, fields)
+        if len(fields) > MAX_DLQ_FIELDS:
+            raise ValueError(f"死信字段数 {len(fields)} 超过上限 {MAX_DLQ_FIELDS}")
+        return self.transport.add(self.dlq_stream, fields, maxlen=DLQ_MAXLEN)
 
     def dead_letters(self) -> list[dict]:
         return [dict(fields) for _, fields in self.transport.range(self.dlq_stream)]
