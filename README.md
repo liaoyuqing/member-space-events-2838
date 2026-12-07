@@ -16,7 +16,7 @@
 | `src/member_space_events/producers.py` | 6 个业务服务触发 7 类事件 |
 | `src/member_space_events/consumers/` | SOP 派发、房态更新、回款计划 3 个消费者 |
 | `samples/events/` | 10 个样例事件（7 合法 + 未知字段 + 缺 org_id + 类型错误） |
-| `tests/` | 26 个用例函数，按后端参数化后在真实 Redis 上共 36 项通过 |
+| `tests/` | 27 个用例函数；未配 Redis 时 26 passed + 1 skipped，配置后按后端参数化共 36 项通过 |
 | `docs/checks/` | 实测日志：pytest、demo、AC 状态、Redis 状态快照 |
 | `docs/evidence/` | 运行截图 |
 | `docs/run-report.md` | 运行报告：命令、原始结果、AC 矩阵 |
