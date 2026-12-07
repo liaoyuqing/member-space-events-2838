@@ -1,0 +1,5 @@
+﻿......................s....                                              [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_end_to_end.py:33: 未设置 EVENT_BUS_REDIS_URL，跳过真实 Redis 复跑
+26 passed, 1 skipped in 0.25s
+

@@ -1,0 +1,17 @@
+{
+  "event_id": "5f6a7b8c-9d0e-4f1a-8b2c-4d5e6f7a8b9c",
+  "event_type": "demand.published",
+  "version": 1,
+  "occurred_at": "2026-12-03T01:20:00Z",
+  "org_id": "3f8a1c2e-5b7d-4e9f-8a1b-0c2d3e4f5a6b",
+  "site_id": "4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c",
+  "payload": {
+    "demand_id": "a05b8d9f-2c4e-4f6a-9b8c-7d9e0f1a2b3c",
+    "title": "会员企业来访接待场地需求",
+    "category_code": "venue",
+    "budget_cents": 4800000,
+    "currency": "CNY",
+    "published_by": "c27d0f1b-4e6a-4b8c-9d0e-9f1a2b3c4d5e",
+    "expires_at": "2026-12-20T01:20:00Z"
+  }
+}

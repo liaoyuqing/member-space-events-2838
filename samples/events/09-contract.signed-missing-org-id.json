@@ -1,0 +1,18 @@
+{
+  "event_id": "8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f",
+  "event_type": "contract.signed",
+  "version": 1,
+  "occurred_at": "2026-12-01T01:30:00Z",
+  "site_id": "4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c",
+  "payload": {
+    "contract_id": "6c1d4f5b-8e0a-4b2c-9d4e-3f5a6b7c8d9e",
+    "member_id": "5b0c3e4a-7d9f-4a1b-8c3d-2e4f5a6b7c8d",
+    "package_code": "BIZ-GROWTH-2026",
+    "signed_at": "2026-12-01T01:28:00Z",
+    "term_months": 12,
+    "amount_cents": 12800000,
+    "currency": "CNY",
+    "signer_role": "legal_representative",
+    "renewal_of": null
+  }
+}

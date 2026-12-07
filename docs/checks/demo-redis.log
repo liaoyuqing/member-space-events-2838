@@ -1,0 +1,25 @@
+﻿backend=redis 7.2.14 prefix=mse:demo:redis
+== 1. 生产方：业务动作 → 事件总线 ==
+[ok] contract.signed          event_id=c1ed2ad6 stream_id=1796647208655-0 schema=pass
+[ok] lead.assigned            event_id=6c371c0f stream_id=1796647208688-0 schema=pass
+[ok] lead.recycled            event_id=d44c4e69 stream_id=1796647208721-0 schema=pass
+[ok] quote.approved           event_id=545d4340 stream_id=1796647208754-0 schema=pass
+[ok] room.status_changed      event_id=30391569 stream_id=1796647208787-0 schema=pass
+[ok] demand.published         event_id=62236428 stream_id=1796647208820-0 schema=pass
+[ok] certification.approved   event_id=56714903 stream_id=1796647208855-0 schema=pass
+stream_len=7 types_match=True
+== 2. 消费方：签约事件被 3 个消费者各处理一次 ==
+consumer=sop-dispatch   contract.signed_handled=1 records=7 pending=0
+consumer=room-status    contract.signed_handled=1 records=7 pending=0
+consumer=payment-plan   contract.signed_handled=1 records=7 pending=0
+== 3. 未知字段：v1 消费者忽略并登记 ==
+consumer=sop-dispatch   status=handled ignored_fields=['payload.crm_ref', 'payload.legacy_code', 'source_system', 'trace_id']
+consumer=room-status    status=handled ignored_fields=['payload.crm_ref', 'payload.legacy_code', 'source_system', 'trace_id']
+consumer=payment-plan   status=handled ignored_fields=['payload.crm_ref', 'payload.legacy_code', 'source_system', 'trace_id']
+== 4. 死信：缺少 org_id 的事件不阻塞后续事件 ==
+dead_lettered=3 reason=envelope: 'org_id' is a required property
+dlq_len=3 dlq_reason=envelope: 'org_id' is a required property
+follow_up_event=9cd99ac3 consumer_status={'sop-dispatch': ['handled'], 'room-status': ['handled'], 'payment-plan': ['handled']}
+pending_total=0 dlq_total=3
+ac_log=docs\checks\ac-states.log
+

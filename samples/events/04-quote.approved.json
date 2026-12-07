@@ -1,0 +1,17 @@
+{
+  "event_id": "3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a",
+  "event_type": "quote.approved",
+  "version": 1,
+  "occurred_at": "2026-12-02T06:40:00Z",
+  "org_id": "3f8a1c2e-5b7d-4e9f-8a1b-0c2d3e4f5a6b",
+  "site_id": "4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c",
+  "payload": {
+    "quote_id": "8e3f6b7d-0a2c-4d4e-9f6a-5b7c8d9e0f1a",
+    "lead_id": "7d2e5a6c-9f1b-4c3d-8e5f-4a6b7c8d9e0f",
+    "approved_by": "d38e1a2c-5f7b-4c9d-8e1f-0a2b3c4d5e6f",
+    "amount_cents": 9600000,
+    "currency": "CNY",
+    "discount_bps": 500,
+    "valid_until": "2026-12-16T06:40:00Z"
+  }
+}

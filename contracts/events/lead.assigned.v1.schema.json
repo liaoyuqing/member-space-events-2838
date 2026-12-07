@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mse:events:lead.assigned:v1",
+  "title": "lead.assigned v1（线索分配）",
+  "allOf": [
+    {
+      "$ref": "urn:mse:events:envelope:v1"
+    }
+  ],
+  "properties": {
+    "event_type": {
+      "const": "lead.assigned"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "lead_id",
+        "assignee_id",
+        "assigned_by",
+        "channel",
+        "score",
+        "sla_due_at"
+      ],
+      "properties": {
+        "lead_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "assignee_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "assigned_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "expo",
+            "referral",
+            "web",
+            "wechat"
+          ]
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "sla_due_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mse:events:contract.signed:v1",
+  "title": "contract.signed v1（合同签约）",
+  "allOf": [
+    {
+      "$ref": "urn:mse:events:envelope:v1"
+    }
+  ],
+  "properties": {
+    "event_type": {
+      "const": "contract.signed"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "contract_id",
+        "member_id",
+        "package_code",
+        "signed_at",
+        "term_months",
+        "amount_cents",
+        "currency",
+        "signer_role"
+      ],
+      "properties": {
+        "contract_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "member_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "package_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,6}-[A-Z]{2,8}-[0-9]{4}$"
+        },
+        "signed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "term_months": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "amount_cents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "signer_role": {
+          "type": "string",
+          "enum": [
+            "legal_representative",
+            "authorized_agent"
+          ]
+        },
+        "renewal_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

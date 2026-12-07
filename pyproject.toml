@@ -1,0 +1,24 @@
+[project]
+name = "member-space-events"
+version = "1.0.0"
+description = "Domain event contracts (JSON Schema), producers and consumers for the member-space platform"
+requires-python = ">=3.11"
+dependencies = ["redis>=5.0", "jsonschema>=4.18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"

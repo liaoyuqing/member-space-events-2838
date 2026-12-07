@@ -1,0 +1,6 @@
+# AC 状态日志：由 python -m member_space_events.demo --ac-log 现场生成
+backend=redis 7.2.14 produced=7 schema_passed=7
+AC=1 item="7 类事件 schema 与生产方用例" expected="7/7 通过" measured="7/7" evidence="docs/run-report.md"
+AC=2 item="contract.signed 被 3 个消费者各处理 1 次" expected="每个消费者 1 条 handled 记录" measured="{'sop-dispatch': 1, 'room-status': 1, 'payment-plan': 1}" evidence="docs/run-report.md"
+AC=3 item="带未知字段的事件被正常处理" expected="3 个消费者均 handled 且登记忽略字段" measured="{'sop-dispatch': 'handled', 'room-status': 'handled', 'payment-plan': 'handled'}" evidence="docs/run-report.md"
+AC=4 item="缺少 org_id 进入死信且后续事件照常处理" expected="每个消费者各 1 条死信、原因非空、后续事件 handled" measured="dead=3 dlq=3 follow_up={'sop-dispatch': ['handled'], 'room-status': ['handled'], 'payment-plan': ['handled']} pending=0" evidence="docs/run-report.md"

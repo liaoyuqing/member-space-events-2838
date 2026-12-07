@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mse:events:room.status_changed:v1",
+  "title": "room.status_changed v1（房态变更）",
+  "allOf": [
+    {
+      "$ref": "urn:mse:events:envelope:v1"
+    }
+  ],
+  "properties": {
+    "event_type": {
+      "const": "room.status_changed"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "room_id",
+        "from_status",
+        "to_status",
+        "changed_by",
+        "effective_at"
+      ],
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "from_status": {
+          "type": "string",
+          "enum": [
+            "available",
+            "reserved",
+            "occupied",
+            "cleaning",
+            "maintenance"
+          ]
+        },
+        "to_status": {
+          "type": "string",
+          "enum": [
+            "available",
+            "reserved",
+            "occupied",
+            "cleaning",
+            "maintenance"
+          ]
+        },
+        "changed_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "booking_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

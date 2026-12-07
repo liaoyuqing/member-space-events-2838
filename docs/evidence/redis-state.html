@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>S4-E2E-044：Redis Stream 现场状态</title><style>
+body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; margin: 28px; color: #1b1f24; background: #fff; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 22px 0 6px; color: #33415c; }
+.meta { color: #5b6b7f; font-size: 12px; margin-bottom: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { border: 1px solid #d5dce5; padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: #eef3f9; }
+pre { background: #0f172a; color: #dbe7ff; padding: 12px; font-size: 11.5px; line-height: 1.45; overflow: hidden; white-space: pre-wrap; }
+.ok { color: #0b7a3b; font-weight: 600; }
+</style></head>
+<body>
+<h1>S4-E2E-044：Redis Stream 现场状态</h1>
+<div class="meta">只读快照：消费组 pending/lag、死信队列、三份处理记录</div>
+<div class="meta"><span class="ok">pytest（无外部服务）26 passed, 1 skipped ；pytest（真实 Redis）36 passed</span></div>
+<h2>验收条款与实测</h2>
+<table><thead><tr><th>AC</th><th>验收原文</th><th>实测结果</th><th>判定依据</th></tr></thead><tbody>
+<tr><td>AC1</td><td>7 类事件各有 schema 与生产方用例，全部通过</td><td class='ok'>7/7 事件 schema=pass，stream_len=7，types_match=True</td><td>pytest 7 个样例参数化用例全过</td></tr>
+<tr><td>AC2</td><td>contract.signed 被 3 个消费者各处理 1 次</td><td class='ok'>sop-dispatch=1 / room-status=1 / payment-plan=1</td><td>每个消费者 1 条 handled 记录，pending=0</td></tr>
+<tr><td>AC3</td><td>带未知字段的事件被正常处理</td><td class='ok'>3 个消费者 status=handled，ignored_fields 4 个</td><td>ignored_fields=[&#x27;payload.crm_ref&#x27;,&#x27;payload.legacy_code&#x27;,&#x27;source_system&#x27;,&#x27;trace_id&#x27;]</td></tr>
+<tr><td>AC4</td><td>缺少 org_id 进死信、原因非空、后续事件照常处理</td><td class='ok'>dead_lettered=3 dlq_len=3</td><td>reason=envelope: &#x27;org_id&#x27; is a required property；后续事件 handled；pending=0</td></tr>
+</tbody></table>
+<h2>Redis 现场观测（docs/checks/redis-state.log）</h2>
+<pre>﻿redis_version 7.2.14
+stream_len 10
+dlq_len 3
+groups [{&quot;name&quot;: &quot;payment-plan&quot;, &quot;consumers&quot;: 1, &quot;pending&quot;: 0, &quot;last-delivered-id&quot;: &quot;1796647213750-0&quot;, &quot;entries-read&quot;: 10, &quot;lag&quot;: 0}, {&quot;name&quot;: &quot;room-status&quot;, &quot;consumers&quot;: 1, &quot;pending&quot;: 0, &quot;last-delivered-id&quot;: &quot;1796647213750-0&quot;, &quot;entries-read&quot;: 10, &quot;lag&quot;: 0}, {&quot;name&quot;: &quot;sop-dispatch&quot;, &quot;consumers&quot;: 1, &quot;pending&quot;: 0, &quot;last-delivered-id&quot;: &quot;1796647213750-0&quot;, &quot;entries-read&quot;: 10, &quot;lag&quot;: 0}]
+last_entries mse:demo:redis:events
+  1796647213750-0 {&quot;event&quot;: {&quot;event_id&quot;: &quot;9cd99ac3-5beb-4ed5-8438-6e76a6d3586c&quot;, &quot;event_type&quot;: &quot;contract.signed&quot;}, &quot;event_id&quot;: &quot;9cd99ac3-5beb-4ed5-8438-6e76a6d3586c&quot;, &quot;event_type&quot;: &quot;contract.signed&quot;, &quot;version&quot;: &quot;1&quot;}
+  1796647212807-0 {&quot;event&quot;: {&quot;event_id&quot;: &quot;8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f&quot;, &quot;event_type&quot;: &quot;contract.signed&quot;}}
+last_entries mse:demo:redis:events:dlq
+  1796647213480-0 {&quot;event_id&quot;: &quot;8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f&quot;, &quot;event_type&quot;: &quot;contract.signed&quot;, &quot;consumer&quot;: &quot;payment-plan&quot;, &quot;reason&quot;: &quot;envelope: &#x27;org_id&#x27; is a required property&quot;, &quot;raw&quot;: &quot;{\&quot;event_id\&quot;: \&quot;8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f\&quot;, \&quot;event_type\&quot;: \&quot;contract.signed\&quot;, \&quot;version\&quot;: 1, \&quot;occurred_at\&quot;: \&quot;2026-12-01T01:30:00Z\&quot;, \&quot;site_id\&quot;: \&quot;4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c\&quot;, \&quot;payload\&quot;: {\&quot;contract_id\&quot;: \&quot;6c1d4f5b-8e0a-4b2c-9d4e-3f5a6b7c8d9e\&quot;, \&quot;member_id\&quot;: \&quot;5b0c3e4a-7d9f-4a1b-8c3d-2e4f5a6b7c8d\&quot;, \&quot;package_code\&quot;: \&quot;BIZ-GROWTH-2026\&quot;, \&quot;signed_at\&quot;: \&quot;2026-12-01T01:28:00Z\&quot;, \&quot;term_months\&quot;: 12, \&quot;amount_cents\&quot;: 12800000, \&quot;currency\&quot;: \&quot;CNY\&quot;, \&quot;signer_role\&quot;: \&quot;legal_representative\&quot;, \&quot;renewal_of\&quot;: null}}&quot;, &quot;source_id&quot;: &quot;1796647212807-0&quot;, &quot;failed_at&quot;: &quot;2026-12-07T12:40:13.211Z&quot;}
+  1796647213175-0 {&quot;event_id&quot;: &quot;8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f&quot;, &quot;event_type&quot;: &quot;contract.signed&quot;, &quot;consumer&quot;: &quot;room-status&quot;, &quot;reason&quot;: &quot;envelope: &#x27;org_id&#x27; is a required property&quot;, &quot;raw&quot;: &quot;{\&quot;event_id\&quot;: \&quot;8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f\&quot;, \&quot;event_type\&quot;: \&quot;contract.signed\&quot;, \&quot;version\&quot;: 1, \&quot;occurred_at\&quot;: \&quot;2026-12-01T01:30:00Z\&quot;, \&quot;site_id\&quot;: \&quot;4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c\&quot;, \&quot;payload\&quot;: {\&quot;contract_id\&quot;: \&quot;6c1d4f5b-8e0a-4b2c-9d4e-3f5a6b7c8d9e\&quot;, \&quot;member_id\&quot;: \&quot;5b0c3e4a-7d9f-4a1b-8c3d-2e4f5a6b7c8d\&quot;, \&quot;package_code\&quot;: \&quot;BIZ-GROWTH-2026\&quot;, \&quot;signed_at\&quot;: \&quot;2026-12-01T01:28:00Z\&quot;, \&quot;term_months\&quot;: 12, \&quot;amount_cents\&quot;: 12800000, \&quot;currency\&quot;: \&quot;CNY\&quot;, \&quot;signer_role\&quot;: \&quot;legal_representative\&quot;, \&quot;renewal_of\&quot;: null}}&quot;, &quot;source_id&quot;: &quot;1796647212807-0&quot;, &quot;failed_at&quot;: &quot;2026-12-07T12:40:12.899Z&quot;}
+records mse:demo:redis:records:payment-plan count 9
+records mse:demo:redis:records:room-status count 9
+records mse:demo:redis:records:sop-dispatch count 9
+
+
+
+--- pytest（真实 Redis）---
+﻿....................................                                     [100%]
+36 passed in 18.37s
+
+</pre>
+</body></html>

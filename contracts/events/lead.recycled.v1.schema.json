@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mse:events:lead.recycled:v1",
+  "title": "lead.recycled v1（线索回收）",
+  "allOf": [
+    {
+      "$ref": "urn:mse:events:envelope:v1"
+    }
+  ],
+  "properties": {
+    "event_type": {
+      "const": "lead.recycled"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "lead_id",
+        "previous_assignee_id",
+        "recycled_by",
+        "reason_code",
+        "pool",
+        "cooled_until"
+      ],
+      "properties": {
+        "lead_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "previous_assignee_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "recycled_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "no_contact_14d",
+            "duplicate",
+            "out_of_scope"
+          ]
+        },
+        "pool": {
+          "type": "string",
+          "enum": [
+            "public",
+            "site"
+          ]
+        },
+        "cooled_until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

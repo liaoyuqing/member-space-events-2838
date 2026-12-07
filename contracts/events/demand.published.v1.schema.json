@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mse:events:demand.published:v1",
+  "title": "demand.published v1（需求发布）",
+  "allOf": [
+    {
+      "$ref": "urn:mse:events:envelope:v1"
+    }
+  ],
+  "properties": {
+    "event_type": {
+      "const": "demand.published"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "demand_id",
+        "title",
+        "category_code",
+        "budget_cents",
+        "currency",
+        "published_by",
+        "expires_at"
+      ],
+      "properties": {
+        "demand_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 80
+        },
+        "category_code": {
+          "type": "string",
+          "enum": [
+            "venue",
+            "service",
+            "capital",
+            "talent"
+          ]
+        },
+        "budget_cents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "published_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+﻿redis_version 7.2.14
+stream_len 10
+dlq_len 3
+groups [{"name": "payment-plan", "consumers": 1, "pending": 0, "last-delivered-id": "1796647213750-0", "entries-read": 10, "lag": 0}, {"name": "room-status", "consumers": 1, "pending": 0, "last-delivered-id": "1796647213750-0", "entries-read": 10, "lag": 0}, {"name": "sop-dispatch", "consumers": 1, "pending": 0, "last-delivered-id": "1796647213750-0", "entries-read": 10, "lag": 0}]
+last_entries mse:demo:redis:events
+  1796647213750-0 {"event": {"event_id": "9cd99ac3-5beb-4ed5-8438-6e76a6d3586c", "event_type": "contract.signed"}, "event_id": "9cd99ac3-5beb-4ed5-8438-6e76a6d3586c", "event_type": "contract.signed", "version": "1"}
+  1796647212807-0 {"event": {"event_id": "8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f", "event_type": "contract.signed"}}
+last_entries mse:demo:redis:events:dlq
+  1796647213480-0 {"event_id": "8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f", "event_type": "contract.signed", "consumer": "payment-plan", "reason": "envelope: 'org_id' is a required property", "raw": "{\"event_id\": \"8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f\", \"event_type\": \"contract.signed\", \"version\": 1, \"occurred_at\": \"2026-12-01T01:30:00Z\", \"site_id\": \"4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c\", \"payload\": {\"contract_id\": \"6c1d4f5b-8e0a-4b2c-9d4e-3f5a6b7c8d9e\", \"member_id\": \"5b0c3e4a-7d9f-4a1b-8c3d-2e4f5a6b7c8d\", \"package_code\": \"BIZ-GROWTH-2026\", \"signed_at\": \"2026-12-01T01:28:00Z\", \"term_months\": 12, \"amount_cents\": 12800000, \"currency\": \"CNY\", \"signer_role\": \"legal_representative\", \"renewal_of\": null}}", "source_id": "1796647212807-0", "failed_at": "2026-12-07T12:40:13.211Z"}
+  1796647213175-0 {"event_id": "8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f", "event_type": "contract.signed", "consumer": "room-status", "reason": "envelope: 'org_id' is a required property", "raw": "{\"event_id\": \"8c9d0e1f-2a3b-4c4d-9e5f-7a8b9c0d1e2f\", \"event_type\": \"contract.signed\", \"version\": 1, \"occurred_at\": \"2026-12-01T01:30:00Z\", \"site_id\": \"4a9b2d3f-6c8e-4f0a-9b2c-1d3e4f5a6b7c\", \"payload\": {\"contract_id\": \"6c1d4f5b-8e0a-4b2c-9d4e-3f5a6b7c8d9e\", \"member_id\": \"5b0c3e4a-7d9f-4a1b-8c3d-2e4f5a6b7c8d\", \"package_code\": \"BIZ-GROWTH-2026\", \"signed_at\": \"2026-12-01T01:28:00Z\", \"term_months\": 12, \"amount_cents\": 12800000, \"currency\": \"CNY\", \"signer_role\": \"legal_representative\", \"renewal_of\": null}}", "source_id": "1796647212807-0", "failed_at": "2026-12-07T12:40:12.899Z"}
+records mse:demo:redis:records:payment-plan count 9
+records mse:demo:redis:records:room-status count 9
+records mse:demo:redis:records:sop-dispatch count 9
+
